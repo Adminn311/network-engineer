@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản trị Portfolio Network Engineer</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #0b1220;
+  color: white;
+  padding: 25px;
+  max-width: 850px;
+  margin: auto;
+}
+h1 { color: #38bdf8; }
+input, textarea, button {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0;
+  border-radius: 7px;
+  border: 1px solid #334155;
+}
+input, textarea {
+  background: #172033;
+  color: white;
+}
+textarea {
+  min-height: 350px;
+  font-family: monospace;
+}
+button {
+  background: #0284c7;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+#editor { display: none; }
+#status { color: #38bdf8; }
+</style>
+</head>
+<body>
+
+<h1>NETWORK ENGINEER ADMIN</h1>
+<p>Hệ thống quản trị Portfolio cá nhân</p>
+
+<div id="login">
+  <h2>Đăng nhập quản trị</h2>
+  <input id="email" type="email" placeholder="Email quản trị">
+  <input id="password" type="password" placeholder="Mật khẩu">
+  <button onclick="login()">ĐĂNG NHẬP</button>
+</div>
+
+<div id="editor">
+  <h2>Chỉnh sửa nội dung website</h2>
+  <p>Chỉnh sửa dữ liệu JSON bên dưới rồi bấm Lưu.</p>
+  <textarea id="content"></textarea>
+  <button onclick="saveContent()">LƯU THAY ĐỔI</button>
+  <button onclick="loadContent()">TẢI LẠI DỮ LIỆU</button>
+  <button onclick="logout()">ĐĂNG XUẤT</button>
+</div>
+
+<p id="status"></p>
+
+<script>
+const SUPABASE_URL = "https://iagazxuicqdbwswffrvl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_EvQRGeqRlLDY0ENeVvhANA_KiVtXbSE";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const statusBox = document.getElementById("status");
+
+async function login() {
+  statusBox.textContent = "Đang đăng nhập...";
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email: document.getElementById("email").value,
+    password: document.getElementById("password").value
+  });
+
+  if (error) {
+    statusBox.textContent = "Lỗi: " + error.message;
+    return;
+  }
+
+  document.getElementById("login").style.display = "none";
+  document.getElementById("editor").style.display = "block";
+  await loadContent();
+}
+
+async function loadContent() {
+  statusBox.textContent = "Đang tải dữ liệu...";
+
+  const { data, error } = await db
+    .from("portfolio_content")
+    .select("content")
+    .eq("id", 1)
+    .single();
+
+  if (error) {
+    statusBox.textContent = "Không tải được: " + error.message;
+    return;
+  }
+
+  document.getElementById("content").value =
+    JSON.stringify(data.content, null, 2);
+
+  statusBox.textContent = "Đã tải dữ liệu thành công!";
+}
+
+async function saveContent() {
+  let content;
+
+  try {
+    content = JSON.parse(
+      document.getElementById("content").value
+    );
+  } catch (error) {
+    statusBox.textContent = "JSON không hợp lệ!";
+return;
+  }
+
+  statusBox.textContent = "Đang lưu...";
+
+  const { error } = await db
+    .from("portfolio_content")
+    .update({
+      content: content,
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", 1);
+
+  if (error) {
+    statusBox.textContent = "Lỗi lưu: " + error.message;
+    return;
+  }
+
+  statusBox.textContent = "LƯU THÀNH CÔNG!";
+}
+
+async function logout() {
+  await db.auth.signOut();
+  document.getElementById("login").style.display = "block";
+  document.getElementById("editor").style.display = "none";
+  statusBox.textContent = "Đã đăng xuất.";
+}
+
+async function checkSession() {
+  const { data } = await db.auth.getSession();
+
+  if (data.session) {
+    document.getElementById("login").style.display = "none";
+    document.getElementById("editor").style.display = "block";
+    await loadContent();
+  }
+}
+
+checkSession();
+</script>
+
+</body>
+</html>
