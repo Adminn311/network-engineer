@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080f1d">
+<title>Portfolio CMS · Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#080f1d;--side:#0b1525;--panel:#101e31;--panel2:#14253b;--line:#243852;--text:#edf5ff;--muted:#91a6c0;--blue:#66baff;--cyan:#54e0d0;--green:#67dda5;--red:#ff7b87;--amber:#ffcb78;--shadow:0 18px 50px #0005}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 Inter,system-ui,Segoe UI,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}
+.login-screen{min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 70% 10%,#173d61 0,transparent 38%),var(--bg)}
+.login-card{width:min(430px,100%);padding:32px;background:#0e1c2e;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+.brand{font-size:12px;font-weight:900;letter-spacing:.15em;color:var(--cyan)}.brand span{color:var(--blue)}
+.login-card h1{font-size:29px;margin:13px 0 4px}.muted{color:var(--muted)}.login-card p{margin:0 0 24px}
+.field{display:grid;gap:7px;margin-bottom:15px}.field label,.label{font-size:12px;font-weight:750;color:#b8c9dc}.field input,.field textarea,.field select,.control{width:100%;background:#091525;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;outline:none}.field input:focus,.field textarea:focus,.field select:focus,.control:focus{border-color:var(--blue);box-shadow:0 0 0 3px #66baff18}.field textarea{min-height:100px;resize:vertical}.btn{border:1px solid var(--line);background:#13263d;color:var(--text);padding:10px 14px;border-radius:10px;font-weight:750}.btn:hover{border-color:#4e759d;background:#18314d}.btn.primary{background:linear-gradient(135deg,#65baff,#4b9ce8);border-color:transparent;color:#061321}.btn.success{background:#123b35;border-color:#246c5d;color:#8bf0c1}.btn.danger{background:#351d2a;border-color:#603044;color:#ff9eaa}.btn.small{padding:6px 10px;font-size:12px}.btn.full{width:100%}
+.message{font-size:12px;min-height:19px;margin-top:12px;color:var(--amber)}.login-foot{border-top:1px solid var(--line);margin-top:22px;padding-top:15px;font-size:11px;color:var(--muted)}
+.app{display:none;min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:250px;background:var(--side);border-right:1px solid var(--line);padding:22px 15px;display:flex;flex-direction:column;z-index:10}.side-brand{padding:4px 10px 25px;border-bottom:1px solid var(--line)}.side-brand strong{display:block;font-size:16px;letter-spacing:.05em}.side-brand small{color:var(--muted);font-size:10px;letter-spacing:.13em}
+.nav-title{font-size:10px;color:#617894;font-weight:900;letter-spacing:.15em;padding:22px 11px 8px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:var(--muted);text-align:left;padding:11px 12px;border-radius:10px;font-weight:650;display:flex;align-items:center;gap:11px}.nav button .ico{width:20px;text-align:center;color:#8fb6d9}.nav button:hover,.nav button.active{background:#142941;color:#f3f8ff}.nav button.active{box-shadow:inset 3px 0 var(--cyan)}.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding:15px 8px 0}.userline{display:flex;gap:10px;align-items:center;margin-bottom:13px}.avatar{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#1d5275,#183b57);display:grid;place-items:center;color:#aee7ff;font-weight:900}.userline b{display:block;font-size:12px}.userline small{color:var(--muted);font-size:10px}
+.main{margin-left:250px;min-height:100vh}.topbar{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;background:#080f1ddd;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}.crumb{font-weight:800;font-size:14px}.crumb small{display:block;color:var(--muted);font-weight:450;font-size:11px}.top-actions{display:flex;align-items:center;gap:10px}.live{font-size:11px;color:var(--green);padding:6px 10px;border:1px solid #245947;border-radius:30px;background:#10271f}
+.content{max-width:1200px;padding:30px 34px 55px;margin:auto}.page{display:none}.page.active{display:block}.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin-bottom:23px}.eyebrow{font-size:10px;color:var(--cyan);font-weight:900;letter-spacing:.17em}.page-head h1{font-size:27px;margin:5px 0 2px}.page-head p{margin:0;color:var(--muted);font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:17px}.stat,.panel,.editor-card{background:linear-gradient(145deg,#112139,#0d192a);border:1px solid var(--line);border-radius:15px}.stat{padding:17px}.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.stat-icon{width:29px;height:29px;border-radius:9px;background:#173653;display:grid;place-items:center;color:var(--cyan)}.stat strong{display:block;font-size:25px;margin:9px 0 1px}.stat small{color:var(--muted);font-size:10px}
+.dashboard-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:14px}.panel{padding:19px}.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.panel-head h3{margin:0;font-size:14px}.panel-head small{color:var(--muted);font-size:10px}.quick-list{display:grid;gap:10px}.quick{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;background:#0b1829;border:1px solid #1e344d;border-radius:10px}.quick b{font-size:12px}.quick span{font-size:10px;color:var(--muted)}.tip{border-left:3px solid var(--cyan);background:#0b1c2c;padding:12px 14px;border-radius:0 9px 9px 0;color:var(--muted);font-size:11px;margin-top:14px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 15px}.span2{grid-column:1/-1}.editor-card{padding:20px;margin-bottom:14px}.editor-card h3{font-size:14px;margin:0 0 3px}.editor-card .desc{font-size:11px;color:var(--muted);margin:0 0 17px}.field textarea{min-height:85px}
+.list-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.list-head h3{margin:0;font-size:15px}.item-list{display:grid;gap:12px}.item-card{border:1px solid var(--line);background:#0b1829;border-radius:13px;padding:15px}.item-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.item-top b{font-size:12px}.item-actions{display:flex;gap:6px}.item-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.item-grid .field{margin-bottom:10px}.empty{border:1px dashed #36506c;border-radius:12px;padding:25px;text-align:center;color:var(--muted);font-size:12px}
+.json-area{width:100%;min-height:420px;background:#071321;color:#bde8d7;border:1px solid var(--line);border-radius:12px;padding:15px;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;outline:none}.warning{color:var(--amber);font-size:11px;margin:10px 0}
+.toast{position:fixed;right:22px;bottom:22px;z-index:50;max-width:min(420px,calc(100% - 44px));padding:13px 16px;border:1px solid #2d6c59;background:#102a23;color:#a3f1c9;border-radius:12px;box-shadow:var(--shadow);display:none;font-size:12px}.toast.error{border-color:#753847;background:#301a24;color:#ffb0ba}
+.mobile-menu{display:none}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.dashboard-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.sidebar{width:100%;height:auto;position:sticky;inset:0 0 auto;padding:10px 13px;display:block;border-right:0;border-bottom:1px solid var(--line)}.side-brand{padding:2px 5px 9px;border:0}.side-brand small{display:none}.nav-title,.side-bottom{display:none}.nav{display:flex;overflow:auto;gap:5px}.nav button{white-space:nowrap;padding:8px 10px;font-size:11px}.nav button .ico{display:none}.main{margin-left:0}.topbar{height:58px;padding:0 15px}.content{padding:22px 14px 40px}.page-head{align-items:flex-start;flex-direction:column}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:21px}.form-grid,.item-grid{grid-template-columns:1fr}.span2{grid-column:auto}.top-actions .live{display:none}}
+</style>
+</head>
+<body>
+<section class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="brand">NETWORK<span> / </span>PORTFOLIO CMS</div>
+    <h1>Welcome back.</h1>
+    <p class="muted">Đăng nhập để quản lý nội dung portfolio của bạn.</p>
+    <form id="loginForm">
+      <div class="field"><label for="email">EMAIL</label><input id="email" type="email" autocomplete="username" placeholder="you@example.com" required></div>
+      <div class="field"><label for="password">PASSWORD</label><input id="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required></div>
+      <button class="btn primary full" id="loginBtn" type="submit">Đăng nhập vào hệ thống →</button>
+    </form>
+    <div class="message" id="loginMessage"></div>
+    <div class="login-foot">SECURE ADMIN AREA · SUPABASE AUTHENTICATION</div>
+  </div>
+</section>
+
+<div class="app" id="app">
+<aside class="sidebar">
+  <div class="side-brand"><strong>NET<span style="color:var(--cyan)">WORK</span> CMS</strong><small>PORTFOLIO CONTROL CENTER</small></div>
+  <div class="nav-title">WORKSPACE</div>
+  <nav class="nav" id="nav">
+    <button class="active" data-page="dashboard"><span class="ico">▦</span> Tổng quan</button>
+    <button data-page="profile"><span class="ico">◉</span> Hồ sơ cá nhân</button>
+    <button data-page="skills"><span class="ico">⌘</span> Kỹ năng</button>
+    <button data-page="projects"><span class="ico">▣</span> Dự án</button>
+    <button data-page="roadmap"><span class="ico">⇢</span> Lộ trình</button>
+    <button data-page="contact"><span class="ico">✉</span> Liên hệ</button>
+    <button data-page="json"><span class="ico">{ }</span> JSON nâng cao</button>
+  </nav>
+  <div class="side-bottom">
+    <div class="userline"><div class="avatar">A</div><div><b>Administrator</b><small>Quản trị viên portfolio</small></div></div>
+    <button class="btn full" id="logoutBtn">↪ Đăng xuất</button>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div class="crumb"><span id="crumbTitle">Tổng quan</span><small>Portfolio management workspace</small></div>
+    <div class="top-actions"><span class="live">● SUPABASE CONNECTED</span><button class="btn primary" id="saveAllTop">Lưu thay đổi</button></div>
+  </header>
+
+  <div class="content">
+    <section class="page active" id="page-dashboard">
+      <div class="page-head"><div><div class="eyebrow">OVERVIEW / CONTROL CENTER</div><h1>Dashboard</h1><p>Chào mừng trở lại. Đây là tình trạng nội dung portfolio của bạn.</p></div><div class="actions"><button class="btn" id="reloadBtn">↻ Tải lại dữ liệu</button><a class="btn" href="./" target="_blank" rel="noopener">↗ Xem website</a></div></div>
+      <div class="stats">
+        <div class="stat"><div class="stat-top">KỸ NĂNG <span class="stat-icon">⌘</span></div><strong id="statSkills">0</strong><small>Mục kỹ năng đang hiển thị</small></div>
+        <div class="stat"><div class="stat-top">DỰ ÁN <span class="stat-icon">▣</span></div><strong id="statProjects">0</strong><small>Dự án trong portfolio</small></div>
+        <div class="stat"><div class="stat-top">LỘ TRÌNH <span class="stat-icon">⇢</span></div><strong id="statRoadmap">0</strong><small>Các giai đoạn phát triển</small></div>
+        <div class="stat"><div class="stat-top">TRẠNG THÁI <span class="stat-icon">◉</span></div><strong style="font-size:17px;color:var(--green)">Live</strong><small>Dữ liệu đồng bộ qua Supabase</small></div>
+      </div>
+      <div class="dashboard-grid">
+        <div class="panel"><div class="panel-head"><h3>Nội dung đang quản lý</h3><small>CONTENT SUMMARY</small></div><div class="quick-list" id="summaryList"></div></div>
+        <div class="panel"><div class="panel-head"><h3>Quick actions</h3><small>SHORTCUTS</small></div><div class="quick-list">
+          <div class="quick"><div><b>Chỉnh sửa hồ sơ</b><br><span>Tên, ngành học, giới thiệu</span></div><button class="btn small" data-go="profile">Mở →</button></div>
+          <div class="quick"><div><b>Thêm dự án mới</b><br><span>Hiển thị dự án trên website</span></div><button class="btn small" data-go="projects">Mở →</button></div>
+          <div class="quick"><div><b>Cập nhật kỹ năng</b><br><span>Quản lý danh sách kỹ thuật</span></div><button class="btn small" data-go="skills">Mở →</button></div>
+        </div><div class="tip">Mẹo: Bạn có thể quản lý từng mục bằng biểu mẫu. Không cần chỉnh JSON thủ công; JSON nâng cao vẫn được giữ lại cho khi cần.</div></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-profile">
+      <div class="page-head"><div><div class="eyebrow">PERSONAL BRAND / PROFILE</div><h1>Hồ sơ cá nhân</h1><p>Thông tin xuất hiện ở phần giới thiệu trên website.</p></div><button class="btn primary save-page">Lưu hồ sơ</button></div>
+      <div class="editor-card"><h3>Thông tin cơ bản</h3><p class="desc">Tên, chức danh và nền tảng học vấn.</p>
+        <div class="form-grid">
+          <div class="field"><label>HỌ VÀ TÊN</label><input id="p_name" placeholder="Lam"></div>
+          <div class="field"><label>CHỨC DANH / ĐỊNH HƯỚNG</label><input id="p_title" placeholder="Aspiring Network Engineer"></div>
+          <div class="field"><label>NGÀNH HỌC</label><input id="p_major" placeholder="Electronics and Telecommunications"></div>
+          <div class="field"><label>TRƯỜNG ĐẠI HỌC</label><input id="p_university" placeholder="Vietnam Aviation Academy"></div>
+          <div class="field"><label>ĐỊA ĐIỂM</label><input id="p_location" placeholder="Ho Chi Minh City"></div>
+          <div class="field"><label>NĂM HỌC</label><input id="p_year" placeholder="Third-year student"></div>
+          <div class="field span2"><label>GIỚI THIỆU NGẮN</label><textarea id="p_bio" placeholder="Viết vài dòng giới thiệu bản thân..."></textarea></div>
+          <div class="field span2"><label>MỤC TIÊU NGHỀ NGHIỆP</label><textarea id="p_goal" placeholder="Mục tiêu nghề nghiệp..."></textarea></div>
+          <div class="field span2"><label>GIỚI THIỆU BỔ SUNG</label><textarea id="p_extra" placeholder="Thông tin bổ sung..."></textarea></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-skills">
+      <div class="page-head"><div><div class="eyebrow">TECH STACK / CAPABILITIES</div><h1>Quản lý kỹ năng</h1><p>Thêm, sửa hoặc xóa các chủ đề kỹ thuật đang học và thực hành.</p></div><button class="btn primary save-page">Lưu kỹ năng</button></div>
+      <div class="editor-card"><div class="list-head"><div><h3>Danh sách kỹ năng</h3><div class="desc">Tên kỹ năng được hiển thị thành các thẻ trên website.</div></div><button class="btn" id="addSkill">＋ Thêm kỹ năng</button></div><div class="item-list" id="skillsEditor"></div></div>
+    </section>
+
+    <section class="page" id="page-projects">
+      <div class="page-head"><div><div class="eyebrow">PORTFOLIO / CASE STUDIES</div><h1>Quản lý dự án</h1><p>Thêm dự án, mô tả tiến độ và công nghệ sử dụng.</p></div><button class="btn primary save-page">Lưu dự án</button></div>
+      <div class="editor-card"><div class="list-head"><div><h3>Các dự án portfolio</h3><div class="desc">Dự án sẽ được hiển thị trên website chính.</div></div><button class="btn" id="addProject">＋ Thêm dự án</button></div><div class="item-list" id="projectsEditor"></div></div>
+    </section>
+
+    <section class="page" id="page-roadmap">
+      <div class="page-head"><div><div class="eyebrow">CAREER / LEARNING PLAN</div><h1>Lộ trình phát triển</h1><p>Quản lý các giai đoạn học tập và mục tiêu.</p></div><button class="btn primary save-page">Lưu lộ trình</button></div>
+      <div class="editor-card"><div class="list-head"><div><h3>Các giai đoạn</h3><div class="desc">Mỗi giai đoạn gồm tên, tiêu đề và mô tả.</div></div><button class="btn" id="addRoadmap">＋ Thêm giai đoạn</button></div><div class="item-list" id="roadmapEditor"></div></div>
+    </section>
+
+    <section class="page" id="page-contact">
+      <div class="page-head"><div><div class="eyebrow">PUBLIC PROFILE / CONTACT</div><h1>Thông tin liên hệ</h1><p>Chỉ điền những thông tin bạn muốn công khai.</p></div><button class="btn primary save-page">Lưu liên hệ</button></div>
+      <div class="editor-card"><h3>Kênh kết nối</h3><p class="desc">Các liên kết này được sử dụng ở phần Contact trên website.</p>
+        <div class="form-grid">
+          <div class="field span2"><label>EMAIL</label><input id="c_email" type="email" placeholder="you@example.com"></div>
+          <div class="field span2"><label>GITHUB URL / USERNAME</label><input id="c_github" placeholder="https://github.com/username"></div>
+          <div class="field span2"><label>FACEBOOK URL</label><input id="c_facebook" placeholder="https://facebook.com/username"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-json">
+      <div class="page-head"><div><div class="eyebrow">ADVANCED / RAW DATA</div><h1>JSON nâng cao</h1><p>Dành cho chỉnh sửa dữ liệu trực tiếp. Nên dùng các biểu mẫu nếu bạn không quen JSON.</p></div><div class="actions"><button class="btn" id="formatJson">Format</button><button class="btn primary" id="applyJson">Áp dụng vào biểu mẫu</button></div></div>
+      <div class="editor-card"><h3>Raw portfolio_content</h3><p class="desc">Đây là toàn bộ nội dung JSON sẽ được lưu vào cột content.</p><textarea class="json-area" id="jsonEditor" spellcheck="false"></textarea><div class="warning">⚠ JSON không hợp lệ sẽ không được áp dụng. Hãy sao lưu dữ liệu trước khi chỉnh sửa trực tiếp.</div></div>
+    </section>
+  </div>
+</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const SUPABASE_URL = "https://iagazxuicqdbwswffrvl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_EvQRGeqRlLDY0ENeVvhANA_KiVtXbSE";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let contentData = {};
+let currentPage = "dashboard";
+
+const $ = id => document.getElementById(id);
+const clone = obj => JSON.parse(JSON.stringify(obj));
+function toast(message, error=false) {
+  const el=$("toast"); el.textContent=message; el.className="toast"+(error?" error":""); el.style.display="block";
+  clearTimeout(window.__toastTimer); window.__toastTimer=setTimeout(()=>el.style.display="none",4200);
+}
+function showApp() {$("loginScreen").style.display="none";$("app").style.display="block";}
+function showLogin(message="") {$("app").style.display="none";$("loginScreen").style.display="grid";$("loginMessage").textContent=message;}
+function go(page) {
+  currentPage=page;
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+page));
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  const titles={dashboard:"Tổng quan",profile:"Hồ sơ cá nhân",skills:"Kỹ năng",projects:"Dự án",roadmap:"Lộ trình",contact:"Liên hệ",json:"JSON nâng cao"};
+  $("crumbTitle").textContent=titles[page]||"Quản trị";
+  if(page==="json") syncJson();
+}
+function val(id){return $(id).value.trim();}
+function setVal(id,value){$(id).value=value??"";}
+
+async function login(email,password){
+  $("loginBtn").disabled=true;$("loginBtn").textContent="Đang xác thực...";
+  const {error}=await db.auth.signInWithPassword({email,password});
+  $("loginBtn").disabled=false;$("loginBtn").textContent="Đăng nhập vào hệ thống →";
+  if(error){$("loginMessage").textContent="Đăng nhập thất bại: "+error.message;return;}
+  await boot();
+}
+$("loginForm").addEventListener("submit",e=>{e.preventDefault();login(val("email"),$("password").value);});
+
+async function loadContent(){
+  const {data,error}=await db.from("portfolio_content").select("content").eq("id",1).single();
+  if(error) throw error;
+  contentData=data?.content||{};
+  if(typeof contentData!=="object"||Array.isArray(contentData)) throw new Error("Dữ liệu content không đúng định dạng object.");
+  populateForms(); updateStats();
+}
+async function boot(){
+  try{showApp();await loadContent();toast("Đã kết nối và tải dữ liệu portfolio.");}
+  catch(e){toast("Không tải được dữ liệu: "+e.message,true);}
+}
+async function checkSession(){
+  const {data,error}=await db.auth.getSession();
+  if(error){showLogin(error.message);return;}
+  if(data.session) await boot(); else showLogin();
+}
+$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();showLogin("Bạn đã đăng xuất.");});
+$("reloadBtn").addEventListener("click",async()=>{try{await loadContent();toast("Đã tải lại dữ liệu từ Supabase.");}catch(e){toast(e.message,true);}});
+
+function populateForms(){
+  const p=contentData.profile||{},c=contentData.contact||{};
+  setVal("p_name",p.name);setVal("p_title",p.title);setVal("p_major",p.major);setVal("p_university",p.university);
+  setVal("p_location",p.location);setVal("p_year",contentData.year||"Đầu năm 3");setVal("p_bio",p.bio);
+  setVal("p_goal",contentData.goal);setVal("p_extra",contentData.about_extra);
+  setVal("c_email",c.email);setVal("c_github",c.github);setVal("c_facebook",c.facebook);
+  renderSkillsEditor();renderProjectsEditor();renderRoadmapEditor();syncJson();updateStats();
+}
+function collectForms(){
+  const next=clone(contentData||{});
+  next.profile={...(next.profile||{}),name:val("p_name"),title:val("p_title"),major:val("p_major"),university:val("p_university"),location:val("p_location"),bio:val("p_bio")};
+  next.year=val("p_year");next.goal=val("p_goal");next.about_extra=val("p_extra");
+  next.contact={...(next.contact||{}),email:val("c_email"),github:val("c_github"),facebook:val("c_facebook")};
+  next.skills=readSkillsEditor();next.projects=readProjectsEditor();next.roadmap=readRoadmapEditor();
+  return next;
+}
+function syncJson(){if($("jsonEditor"))$("jsonEditor").value=JSON.stringify(contentData,null,2);}
+function updateStats(){
+  $("statSkills").textContent=(contentData.skills||[]).length;
+  $("statProjects").textContent=(contentData.projects||[]).length;
+  $("statRoadmap").textContent=(contentData.roadmap||[]).length;
+  const p=contentData.profile||{};
+  const rows=[["Họ và tên",p.name||"Chưa cập nhật"],["Định hướng",p.title||"Chưa cập nhật"],["Học vấn",p.university||"Chưa cập nhật"],["Email",(contentData.contact||{}).email||"Chưa công khai"]];
+  $("summaryList").innerHTML="";
+  rows.forEach(([a,b])=>{const d=document.createElement("div");d.className="quick";const left=document.createElement("b");left.textContent=a;const right=document.createElement("span");right.textContent=b;d.append(left,right);$("summaryList").append(d);});
+}
+function makeField(label,value,placeholder,cls=""){
+  const wrap=document.createElement("div");wrap.className="field "+cls;
+  const l=document.createElement("label");l.textContent=label;
+  const input=document.createElement("input");input.value=value??"";input.placeholder=placeholder||"";
+  wrap.append(l,input);return {wrap,input};
+}
+function removeButton(onClick){const b=document.createElement("button");b.className="btn danger small";b.type="button";b.textContent="Xóa";b.addEventListener("click",onClick);return b;}
+function renderSkillsEditor(){
+  const box=$("skillsEditor");box.replaceChildren();
+  const list=Array.isArray(contentData.skills)?contentData.skills:[];
+  if(!list.length){const e=document.createElement("div");e.className="empty";e.textContent="Chưa có kỹ năng. Nhấn “Thêm kỹ năng” để bắt đầu.";box.append(e);return;}
+  list.forEach((item,i)=>{
+    const card=document.createElement("div");card.className="item-card";
+    const top=document.createElement("div");top.className="item-top";
+    const title=document.createElement("b");title.textContent="SKILL "+String(i+1).padStart(2,"0");
+    top.append(title,removeButton(()=>{contentData.skills.splice(i,1);renderSkillsEditor();updateStats();}));
+    const f=makeField("TÊN KỸ NĂNG",typeof item==="string"?item:(item.name||item.title||""),"Ví dụ: Cisco CCNA");
+    f.input.dataset.skillIndex=i;card.append(top,f.wrap);box.append(card);
+  });
+}
+function readSkillsEditor(){return [...$("skillsEditor").querySelectorAll("[data-skill-index]")].map(i=>i.value.trim()).filter(Boolean);}
+$("addSkill").addEventListener("click",()=>{contentData.skills=readSkillsEditor();contentData.skills.push("New skill");renderSkillsEditor();});
+function renderProjectsEditor(){
+  const box=$("projectsEditor");box.replaceChildren();
+  const list=Array.isArray(contentData.projects)?contentData.projects:[];
+  if(!list.length){const e=document.createElement("div");e.className="empty";e.textContent="Chưa có dự án. Nhấn “Thêm dự án” để tạo dự án đầu tiên.";box.append(e);return;}
+  list.forEach((item,i)=>{
+    const card=document.createElement("div");card.className="item-card";
+    const top=document.createElement("div");top.className="item-top";const b=document.createElement("b");b.textContent="PROJECT "+String(i+1).padStart(2,"0");
+    top.append(b,removeButton(()=>{contentData.projects.splice(i,1);renderProjectsEditor();updateStats();}));
+    const grid=document.createElement("div");grid.className="item-grid";
+    const name=makeField("TÊN DỰ ÁN",item.name||item.title,"Airport Network Lab");
+    const status=makeField("TRẠNG THÁI",item.status||"In Progress","In Progress");
+    const desc=makeField("MÔ TẢ",item.description,"Mô tả dự án...");desc.wrap.classList.add("span2");desc.input.style.minHeight="75px";
+    const tags=makeField("CÔNG NGHỆ / TAGS",(item.tags||[]).join(", "),"VLAN, Routing, Packet Tracer");tags.wrap.classList.add("span2");
+    name.input.dataset.project=i;name.input.dataset.key="name";status.input.dataset.project=i;status.input.dataset.key="status";
+    desc.input.dataset.project=i;desc.input.dataset.key="description";tags.input.dataset.project=i;tags.input.dataset.key="tags";
+    grid.append(name.wrap,status.wrap,desc.wrap,tags.wrap);card.append(top,grid);box.append(card);
+  });
+}
+function readProjectsEditor(){
+  const arr=(contentData.projects||[]).map(x=>({...x}));
+  $("projectsEditor").querySelectorAll("[data-project]").forEach(input=>{
+    const i=Number(input.dataset.project),key=input.dataset.key;if(!arr[i])return;
+    arr[i][key]=key==="tags"?input.value.split(",").map(x=>x.trim()).filter(Boolean):input.value.trim();
+  });return arr;
+}
+$("addProject").addEventListener("click",()=>{contentData.projects=readProjectsEditor();contentData.projects.push({name:"New Project",status:"In Progress",description:"Mô tả dự án mới.",tags:[]});renderProjectsEditor();updateStats();});
+function renderRoadmapEditor(){
+  const box=$("roadmapEditor");box.replaceChildren();const list=Array.isArray(contentData.roadmap)?contentData.roadmap:[];
+  if(!list.length){const e=document.createElement("div");e.className="empty";e.textContent="Chưa có lộ trình. Bạn có thể thêm các giai đoạn học tập.";box.append(e);return;}
+  list.forEach((item,i)=>{
+    const card=document.createElement("div");card.className="item-card";const top=document.createElement("div");top.className="item-top";const b=document.createElement("b");b.textContent="PHASE "+String(i+1).padStart(2,"0");top.append(b,removeButton(()=>{contentData.roadmap.splice(i,1);renderRoadmapEditor();updateStats();}));
+    const grid=document.createElement("div");grid.className="item-grid";
+    [["GIAI ĐOẠN","phase",item.phase],["TIÊU ĐỀ","title",item.title],["MÔ TẢ","description",item.description]].forEach(([label,key,value])=>{
+      const f=makeField(label,value,"Nhập "+label.toLowerCase());if(key==="description")f.wrap.classList.add("span2");
+      f.input.dataset.roadmap=i;f.input.dataset.key=key;grid.append(f.wrap);
+    });card.append(top,grid);box.append(card);
+  });
+}
+function readRoadmapEditor(){const arr=(contentData.roadmap||[]).map(x=>({...x}));$("roadmapEditor").querySelectorAll("[data-roadmap]").forEach(input=>{const i=Number(input.dataset.roadmap);if(arr[i])arr[i][input.dataset.key]=input.value.trim();});return arr;}
+$("addRoadmap").addEventListener("click",()=>{contentData.roadmap=readRoadmapEditor();contentData.roadmap.push({phase:"PHASE 01",title:"New learning phase",description:"Mô tả mục tiêu và nội dung học tập."});renderRoadmapEditor();updateStats();});
+
+async function saveAll(){
+  try{
+    const next=collectForms();
+    const {error}=await db.from("portfolio_content").update({content:next,updated_at:new Date().toISOString()}).eq("id",1);
+    if(error)throw error;
+    contentData=next;syncJson();updateStats();toast("Lưu thành công! Website chính sẽ tải nội dung mới khi được làm mới.");
+  }catch(e){toast("Không thể lưu: "+e.message,true);}
+}
+$("saveAllTop").addEventListener("click",saveAll);
+document.querySelectorAll(".save-page").forEach(b=>b.addEventListener("click",saveAll));
+$("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-page]");if(b)go(b.dataset.page);});
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+$("formatJson").addEventListener("click",()=>{try{$("jsonEditor").value=JSON.stringify(JSON.parse($("jsonEditor").value),null,2);toast("Đã format JSON.");}catch(e){toast("JSON không hợp lệ: "+e.message,true);}});
+$("applyJson").addEventListener("click",()=>{
+  try{
+    const parsed=JSON.parse($("jsonEditor").value);
+    if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw new Error("JSON gốc phải là object.");
+    contentData=parsed;populateForms();toast("Đã áp dụng JSON vào các biểu mẫu. Nhấn Lưu thay đổi để cập nhật website.");
+  }catch(e){toast("Không thể áp dụng JSON: "+e.message,true);}
+});
+checkSession();
+</script>
+</body>
+</html>
