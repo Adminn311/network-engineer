@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Portfolio học tập và dự án Network Engineering của sinh viên Điện tử - Viễn thông.">
+  <title>Network Engineer Portfolio | Your Name</title>
+  <style>
+    :root {
+      --bg: #080d18; --panel: #101a2b; --panel2: #0c1423;
+      --text: #edf4ff; --muted: #a5b4c9; --line: #24344d;
+      --blue: #62b5ff; --cyan: #66e0d0; --tag: #142b43;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: radial-gradient(ellipse at 80% 0%, #122b48 0, transparent 34%), var(--bg);
+      color: var(--text); font: 16px/1.65 Inter, system-ui, -apple-system, Segoe UI, sans-serif;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(1080px, calc(100% - 40px)); margin: auto; }
+    header { position: sticky; top: 0; z-index: 10; background: #080d18eF; border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); }
+    nav { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { font-weight: 800; letter-spacing: .04em; }
+    .brand span { color: var(--blue); }
+    .navlinks { display: flex; flex-wrap: wrap; gap: 22px; color: var(--muted); font-size: 14px; }
+    .navlinks a:hover, .textlink:hover { color: var(--cyan); }
+    .hero { padding: 92px 0 76px; display: grid; grid-template-columns: 1.4fr .8fr; gap: 42px; align-items: center; }
+    .eyebrow { color: var(--cyan); text-transform: uppercase; font-size: 12px; letter-spacing: .18em; font-weight: 800; }
+    h1 { font-size: clamp(42px, 7vw, 70px); line-height: 1.04; margin: 14px 0 18px; letter-spacing: -.045em; }
+    h1 span { color: var(--blue); }
+    .lead { color: var(--muted); max-width: 660px; font-size: 18px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .btn { display: inline-flex; padding: 11px 17px; border-radius: 10px; border: 1px solid var(--line); font-weight: 700; font-size: 14px; }
+    .btn.primary { color: #06111f; background: var(--blue); border-color: var(--blue); }
+    .profile-card, .card { background: linear-gradient(145deg, #14243a, var(--panel2)); border: 1px solid var(--line); border-radius: 18px; }
+    .profile-card { padding: 25px; }
+    .avatar { width: 68px; height: 68px; border-radius: 18px; display: grid; place-items: center; color: var(--blue); background: #173656; font-size: 25px; font-weight: 900; }
+    .profile-card h2 { margin: 18px 0 4px; font-size: 22px; }
+    .muted { color: var(--muted); }
+    .profile-line { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 14px; font-size: 14px; }
+    section { padding: 54px 0; }
+    .section-head { margin-bottom: 24px; }
+    .section-head h2 { font-size: clamp(27px, 4vw, 38px); margin: 6px 0; letter-spacing: -.025em; }
+    .section-head p { color: var(--muted); margin: 0; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .card { padding: 22px; }
+    .card h3 { margin: 7px 0 8px; font-size: 19px; }
+    .card p, .card li { color: var(--muted); }
+    .tag { display: inline-block; background: var(--tag); color: #a8d7ff; border: 1px solid #244b70; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
+    .status { color: #ffd58b; font-size: 12px; font-weight: 800; letter-spacing: .04em; }
+    ul { padding-left: 20px; margin-bottom: 0; }
+    .timeline { display: grid; gap: 12px; }
+    .timeline .card { display: grid; grid-template-columns: 150px 1fr; gap: 20px; }
+    .timeline strong { color: var(--cyan); }
+    .contact { display: flex; flex-wrap: wrap; gap: 12px; }
+    footer { border-top: 1px solid var(--line); padding: 25px 0 35px; color: var(--muted); font-size: 13px; }
+    .note { border-left: 3px solid var(--cyan); padding: 12px 16px; background: #0e1b2b; color: var(--muted); border-radius: 0 10px 10px 0; }
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; padding-top: 62px; }
+      .grid { grid-template-columns: 1fr; }
+      .navlinks { gap: 12px; font-size: 12px; }
+      .timeline .card { grid-template-columns: 1fr; gap: 4px; }
+    }
+    @media (max-width: 480px) {
+      .wrap { width: min(100% - 28px, 1080px); }
+      nav { align-items: flex-start; flex-direction: column; padding: 13px 0; gap: 8px; }
+      .navlinks { width: 100%; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <nav class="wrap">
+    <a class="brand" href="#home">NET<span>WORK</span> / PORTFOLIO</a>
+    <div class="navlinks">
+      <a href="#about">Giới thiệu</a><a href="#learning">Đang học</a><a href="#projects">Dự án</a><a href="#contact">Liên hệ</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap hero" id="home">
+    <div>
+      <div class="eyebrow">Electronics & Telecommunications Student</div>
+      <h1>NETWORK<br><span>ENGINEERING</span></h1>
+      <p class="lead">Portfolio học tập và thực hành trong lĩnh vực mạng máy tính. Tôi đang từng bước xây dựng nền tảng về networking, server và network monitoring thông qua các bài lab có tài liệu và kết quả kiểm thử.</p>
+      <div class="actions">
+        <a class="btn primary" href="#projects">Xem dự án</a>
+        <a class="btn" href="#contact">Thông tin liên hệ</a>
+      </div>
+    </div>
+    <aside class="profile-card">
+      <div class="avatar">NE</div>
+      <h2>[HỌ VÀ TÊN]</h2>
+      <div class="muted">Sinh viên năm 3 · Điện tử – Viễn thông</div>
+      <div class="profile-line">
+        <div>Học viện Hàng không Việt Nam (VAA)</div>
+        <div>TP. Hồ Chí Minh, Việt Nam</div>
+        <div>Định hướng: Network Engineer</div>
+      </div>
+    </aside>
+  </div>
+
+  <section id="about">
+    <div class="wrap">
+      <div class="section-head"><div class="eyebrow">01 / About</div><h2>Giới thiệu</h2><p>Định hướng nghề nghiệp và mục tiêu học tập.</p></div>
+      <div class="card">
+        <p>Tôi là sinh viên năm 3 ngành Điện tử – Viễn thông tại Học viện Hàng không Việt Nam. Tôi quan tâm đến quản trị mạng, hạ tầng mạng doanh nghiệp, hệ thống máy chủ và giám sát hệ thống.</p>
+        <p>Hiện tại tôi đang ở giai đoạn xây dựng kiến thức nền tảng. Tôi ưu tiên thực hành từng bước, ghi lại cấu hình, sơ đồ mạng, kết quả kiểm thử và những lỗi đã xử lý để phát triển năng lực thực tế.</p>
+        <div class="note">Mục tiêu: tìm cơ hội thực tập hoặc vị trí hỗ trợ kỹ thuật mạng để tiếp tục học hỏi trong môi trường chuyên nghiệp.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="learning">
+    <div class="wrap">
+      <div class="section-head"><div class="eyebrow">02 / Learning path</div><h2>Nội dung đang học</h2><p>Đây là các chủ đề học tập, không phải danh sách kỹ năng đã thành thạo.</p></div>
+      <div class="grid">
+        <article class="card"><span class="tag">Networking</span><h3>Mạng máy tính cơ bản</h3><p>Đang tìm hiểu mô hình OSI/TCP-IP, địa chỉ IPv4, subnet mask, gateway và cách kiểm tra kết nối.</p></article>
+        <article class="card"><span class="tag">Switching & Routing</span><h3>Chuyển mạch và định tuyến</h3><p>Dự kiến thực hành switch, VLAN, trunk, static routing và các giao thức định tuyến cơ bản.</p></article>
+        <article class="card"><span class="tag">Server</span><h3>Hệ thống máy chủ</h3><p>Dự kiến làm quen với máy ảo, Windows Server, DNS, DHCP và Active Directory.</p></article>
+        <article class="card"><span class="tag">Monitoring</span><h3>Giám sát hệ thống</h3><p>Dự kiến tìm hiểu Zabbix để theo dõi trạng thái máy chủ và thiết bị mạng trong lab.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="wrap">
+      <div class="section-head"><div class="eyebrow">03 / Projects</div><h2>Dự án thực hành</h2><p>Các mục tiêu dự án sẽ được cập nhật bằng bằng chứng thực hành khi hoàn thành.</p></div>
+      <div class="grid">
+        <article class="card">
+          <div class="status">● DỰ KIẾN THỰC HIỆN</div>
+          <h3>01. Enterprise Network Lab</h3>
+          <p>Mô phỏng mạng doanh nghiệp nhỏ với các phòng ban được phân chia logic.</p>
+          <ul><li>Vẽ sơ đồ topology.</li><li>Chia địa chỉ IP và subnet.</li><li>Thực hành VLAN và định tuyến.</li><li>Kiểm thử ping và ghi lại kết quả.</li></ul>
+          <div class="tags"><span class="tag">Cisco Packet Tracer</span><span class="tag">VLAN</span><span class="tag">Routing</span></div>
+        </article>
+        <article class="card">
+          <div class="status">● DỰ KIẾN THỰC HIỆN</div>
+          <h3>02. Windows Server Lab</h3>
+          <p>Xây dựng môi trường máy chủ thử nghiệm trên máy ảo để tìm hiểu dịch vụ mạng cơ bản.</p>
+          <ul><li>Cài đặt máy ảo Windows Server.</li><li>Tìm hiểu DNS và DHCP.</li><li>Thử nghiệm quản lý người dùng với Active Directory.</li><li>Ghi lại cấu hình và ảnh chụp kết quả.</li></ul>
+          <div class="tags"><span class="tag">Virtualization</span><span class="tag">Windows Server</span><span class="tag">DNS / DHCP</span></div>
+        </article>
+        <article class="card">
+          <div class="status">● DỰ KIẾN THỰC HIỆN</div>
+          <h3>03. Network Monitoring Lab</h3>
+          <p>Tìm hiểu cách giám sát tài nguyên và trạng thái thiết bị trong một mạng thử nghiệm.</p>
+          <ul><li>Cài đặt Zabbix trong lab.</li><li>Theo dõi CPU, RAM và trạng thái host.</li><li>Tạo thử nghiệm cảnh báo.</li><li>Lưu ảnh dashboard và ghi chú kết quả.</li></ul>
+          <div class="tags"><span class="tag">Zabbix</span><span class="tag">Monitoring</span><span class="tag">Linux / VM</span></div>
+        </article>
+        <article class="card">
+          <div class="status">● Ý TƯỞNG DÀI HẠN</div>
+          <h3>04. Airport Network Lab</h3>
+          <p>Ý tưởng mô phỏng hạ tầng mạng ở mức học tập, lấy bối cảnh một sân bay với các khu vực chức năng riêng.</p>
+          <ul><li>Phác thảo sơ đồ mạng tổng quan.</li><li>Phân chia các mạng theo khu vực giả lập.</li><li>Đề xuất nguyên tắc phân tách và giám sát.</li><li>Kiểm thử trong môi trường mô phỏng, không kết nối hệ thống thật.</li></ul>
+          <div class="tags"><span class="tag">Network Design</span><span class="tag">Airport Scenario</span><span class="tag">Simulation</span></div>
+        </article>
+      </div>
+      <p class="note" style="margin-top:16px">Khi hoàn thành mỗi dự án, hãy thay trạng thái bằng “Đã hoàn thành” và bổ sung sơ đồ, cấu hình, ảnh chụp màn hình, kết quả kiểm thử cùng phần tự đánh giá.</p>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <div class="section-head"><div class="eyebrow">04 / Contact</div><h2>Liên hệ</h2><p>Thay các mục bên dưới bằng thông tin thật trước khi công khai website.</p></div>
+      <div class="card">
+        <div class="contact">
+          <a class="btn" href="mailto:your.email@example.com">Email: your.email@example.com</a>
+          <a class="btn" href="#" aria-label="Thay bằng liên kết GitHub">GitHub: cập nhật sau</a>
+          <a class="btn" href="#" aria-label="Thay bằng liên kết LinkedIn hoặc Facebook">LinkedIn / Facebook: cập nhật sau</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">© 2026 [HỌ VÀ TÊN] · Network Engineering Learning Portfolio</div></footer>
+</body>
+</html>
